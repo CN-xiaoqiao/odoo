@@ -1,0 +1,8 @@
+[options]
+admin_passwd =
+data_dir = /var/lib/odoo
+addons_path = /mnt/extra-addons,/mnt/site-addons
+server_wide_modules = base,rpc,web
+proxy_mode = True
+workers = 2
+gevent_port = 8072

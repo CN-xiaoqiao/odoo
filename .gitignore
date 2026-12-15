@@ -52,9 +52,17 @@ package.json
 /share/
 /src/
 
-# Local Docker deployment
-!/deploy/.env.example
+# Docker deployment templates and private runtime files
 !/deploy/.gitattributes
-/deploy/config/odoo.conf
-/deploy/odoo-data/
-/deploy/postgres-data/
+!/deploy/dev/.env.example
+!/deploy/prod/.env.example
+/deploy/**/odoo.conf
+/deploy/**/nginx.conf
+/deploy/**/odoo-data/
+/deploy/**/postgres-data/
+/deploy/**/ssl/
+/deploy/**/*.pem
+/deploy/**/*.key
+/deploy/**/*.tar
+/deploy/**/*.sql
+/deploy/**/*.dump

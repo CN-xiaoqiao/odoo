@@ -11,15 +11,15 @@ services:
     volumes:
       - odoo-data:/var/lib/odoo
       - type: bind
-        source: ./config/odoo.conf
+        source: ./odoo.conf
         target: /etc/odoo/odoo.conf
         bind:
           create_host_path: false
-      - ../custom-addons:/mnt/extra-addons:ro
+      - ../../custom-addons:/mnt/extra-addons:ro
     environment:
       HOST: postgres
       USER: odoo
-      PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/dev/.env}
     restart: unless-stopped
 
   postgres:
@@ -27,7 +27,7 @@ services:
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: odoo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/dev/.env}
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:

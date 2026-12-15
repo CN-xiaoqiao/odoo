@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-set -eu
-cd -- "$(dirname -- "$0")"
-exec docker compose -f docker-compose.yml ps
+set -euo pipefail
+source "$(dirname -- "$0")/common.sh"
+exec "${compose[@]}" ps

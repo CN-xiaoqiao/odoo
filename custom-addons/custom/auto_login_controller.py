@@ -18,58 +18,55 @@ class AutoLoginController(http.Controller):
             if db not in registry:
                 return {'error': '数据库不存在'}
 
-            # 设置数据库
-            request.session.db = db
-
             # 使用超级用户权限
-            uid = SUPERUSER_ID
-            env = request.env(user=uid)
+            env = request.env(user=SUPERUSER_ID)
+
+            # 确保数据库连接正确
+            request.session.db = db
 
             # 查找用户
             user = env['res.users'].search([('login', '=', login)], limit=1)
 
             # 如果用户不存在，创建用户
             if not user:
-                import secrets
-
-                # 获取内部用户权限组
+                # 获取内部用户基础权限组
                 internal_user_group = env.ref('base.group_user')
 
-                # 获取所有应用的基础用户权限组
-                # 搜索包含 "User" 的权限组，排除管理员和系统权限
+                # 获取各应用的"User: Own Documents Only"权限组
                 app_groups = env['res.groups'].search([
-                    '|', '|',
-                    ('name', 'ilike', 'User'),
-                    ('name', 'ilike', '用户'),
-                    ('name', 'ilike', 'Access')
-                ]).filtered(
-                    lambda g: (
-                        'Admin' not in g.name and
-                        '管理' not in g.name and
-                        'System' not in g.name and
-                        g.id != internal_user_group.id
-                    )
-                )
+                    ('name', 'ilike', 'User: Own Documents Only'),
+                    ('privilege_id', '!=', False)
+                ])
 
-                # 合并所有权限组
-                all_groups = internal_user_group | app_groups
+                # 合并权限组
+                base_groups = internal_user_group | app_groups
 
-                # 创建用户并自动分配权限
-                user = env['res.users'].sudo().create({
+                # 创建用户（使用随机密码）
+                import secrets
+                random_password = secrets.token_urlsafe(32)
+
+                # 先创建基础用户
+                user = env['res.users'].with_context(
+                    no_reset_password=True,
+                    mail_create_nosubscribe=True,
+                    mail_create_nolog=True
+                ).create({
                     'name': login,
                     'login': login,
-                    'password': secrets.token_urlsafe(32),
-                    'group_ids': [(6, 0, all_groups.ids)]
+                    'password': random_password,
                 })
-                _logger.info(f'Created new user: {login} with {len(all_groups)} groups')
+
+                # 再分配权限组
+                user.write({'group_ids': [(6, 0, base_groups.ids)]})
+                _logger.info(f'Created new user: {login}')
 
             # 直接设置 session，无需密码验证
             request.session.uid = user.id
             request.session.login = user.login
+            request.session.db = db
+            request.session.context = dict(env['res.users'].context_get())
 
-            # 使用新用户的环境获取 session_info
-            request.update_env(user=user.id)
-            return request.env['ir.http'].session_info()
+            return env['ir.http'].with_user(user.id).session_info()
 
         except Exception as e:
             _logger.error(f'Auto login error: {str(e)}')

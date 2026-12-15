@@ -1,6 +1,6 @@
 # Odoo
 
-[Odoo 19 本地部署指南](deploy/README.md) · [自定义插件](custom-addons/custom/)
+[Odoo 19 开发与生产部署指南](deploy/README.md) · [自定义插件](custom-addons/custom/)
 
 [![Build Status](https://runbot.odoo.com/runbot/badge/flat/1/master.svg)](https://runbot.odoo.com/runbot)
 [![Tech Doc](https://img.shields.io/badge/master-docs-875A7B.svg?style=flat&colorA=8F8F8F)](https://www.odoo.com/documentation/master)
