@@ -51,3 +51,10 @@ package.json
 /man/
 /share/
 /src/
+
+# Local Docker deployment
+!/deploy/.env.example
+!/deploy/.gitattributes
+/deploy/config/odoo.conf
+/deploy/odoo-data/
+/deploy/postgres-data/

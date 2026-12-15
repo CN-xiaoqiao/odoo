@@ -1,0 +1,5 @@
+[options]
+admin_passwd = CHANGE_ME
+data_dir = /var/lib/odoo
+addons_path = /mnt/extra-addons
+server_wide_modules = base,rpc,web
